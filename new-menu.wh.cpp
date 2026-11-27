@@ -515,11 +515,6 @@ static void LogKeyOnce(const std::wstring& key, bool hidden) {
     }
 }
 
-#ifdef NEW_MENU_HARNESS
-// Set by the test harness: log every key opened whose path contains this.
-static PCWSTR g_harnessTrace;
-#endif
-
 struct HookCheck {
     bool relevant = false;  // the ShellNew key of a New menu item
     std::wstring key;
@@ -535,18 +530,6 @@ static HookCheck CheckOpen(POBJECT_ATTRIBUTES attributes) {
     }
     std::wstring_view name(attributes->ObjectName->Buffer,
                            attributes->ObjectName->Length / sizeof(WCHAR));
-#ifdef NEW_MENU_HARNESS
-    if (g_harnessTrace) {
-        BypassScope bypass;
-        std::wstring full = (attributes->RootDirectory
-                                 ? GetKeyPath(attributes->RootDirectory)
-                                 : L"") +
-                            L" :: " + std::wstring(name);
-        if (ToLower(full).find(ToLower(g_harnessTrace)) != std::wstring::npos) {
-            wprintf(L"  [trace] %s\n", full.c_str());
-        }
-    }
-#endif
     if (!EndsWithShellNew(name)) {
         return check;
     }
@@ -958,13 +941,9 @@ static void ClearNewMenuCache() {
 // in their own process ("/factory" in the command line) leave them alone, so
 // closing such a window doesn't remove them.
 static bool IsMainExplorerProcess() {
-#ifdef NEW_MENU_HARNESS
-    return true;
-#else
     std::wstring commandLine = ToLower(GetCommandLineW());
     return commandLine.find(L"/factory") == std::wstring::npos &&
            commandLine.find(L"-embedding") == std::wstring::npos;
-#endif
 }
 
 static bool g_isMainProcess;

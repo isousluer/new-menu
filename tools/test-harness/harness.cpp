@@ -5,9 +5,6 @@
 //
 //   harness.exe              run the checks
 //   harness.exe list         only list the New menu
-//   harness.exe trace <text> list it with the mod active, and log registry
-//                            keys opened whose path contains <text>
-#define NEW_MENU_HARNESS
 #include "wh_stub.h"
 #include MOD_SOURCE
 
@@ -111,16 +108,6 @@ int wmain(int argc, wchar_t** argv) {
 
     if (argc > 1 && wcscmp(argv[1], L"list") == 0) {
         Print(L"New menu", ListNewMenu());
-        return 0;
-    }
-    if (argc > 2 && wcscmp(argv[1], L"trace") == 0) {
-        g_harnessTrace = argv[2];
-        ListNewMenu();
-        Wh_ModInit();
-        Wh_ModAfterInit();
-        Print(L"New menu", ListNewMenu());
-        Wh_ModUninit();
-        StubRemoveHooks();
         return 0;
     }
 
