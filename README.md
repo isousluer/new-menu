@@ -1,4 +1,4 @@
-<h1 align="center">New</h1>
+<h1 align="center">New Menu</h1>
 
 <p align="center">
   A <a href="https://windhawk.net">Windhawk</a> mod that cleans up the <b>New</b> submenu of the Explorer context menu: hide the items you never use, and add your own.
