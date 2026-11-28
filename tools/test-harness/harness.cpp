@@ -150,7 +150,7 @@ int wmain(int argc, wchar_t** argv) {
     Check(Contains(active, L"WH Test Item"), L"new file type is added");
     Check(Contains(active, L"WH Renamed Existing"), L"existing type is added with its new name");
     Check(active.size() == baseline.size(), L"two hidden, two added");
-    Check(GetRegString(HKEY_CLASSES_ROOT, L".whnewtest", nullptr) == L"NewMenu.whnewtest",
+    Check(GetRegString(HKEY_CLASSES_ROOT, L".whnewtest", nullptr) == L"WindhawkNewMenu.whnewtest",
           L"file type registered for the new extension");
     Check(GetRegString(HKEY_CURRENT_USER, L"Software\\Classes\\WhNewExist.File",
                        nullptr) == L"WH Existing Type",
@@ -176,7 +176,7 @@ int wmain(int argc, wchar_t** argv) {
     Wh_ModSettingsChanged();
     Check(GetRegString(HKEY_CURRENT_USER, L"Software\\Classes\\.whnewtest",
                        nullptr) == L"WhOther.File" &&
-              !UserKeyExists(L"NewMenu.whnewtest"),
+              !UserKeyExists(L"WindhawkNewMenu.whnewtest"),
           L"the mod lets go of its file type when a program registers one");
     Check(Contains(ListNewMenu(), L"WH Test Item"),
           L"the item still shows, named through MenuText");
@@ -191,7 +191,7 @@ int wmain(int argc, wchar_t** argv) {
               Contains(removed, L"WH Renamed Existing"),
           L"removed item is gone, the other one stays");
     Check(!UserKeyExists(L".whnewtest\\ShellNew") &&
-              !UserKeyExists(L"NewMenu.whnewtest") &&
+              !UserKeyExists(L"WindhawkNewMenu.whnewtest") &&
               GetRegString(HKEY_CURRENT_USER, L"Software\\Classes\\.whnewtest",
                            nullptr) == L"WhOther.File",
           L"keys of the removed item are deleted, the program's file type stays");
@@ -207,7 +207,7 @@ int wmain(int argc, wchar_t** argv) {
     auto after = ListNewMenu();
     Print(L"After the mod", after);
     Check(after == baseline, L"menu is back to the original");
-    Check(!UserKeyExists(L".whnewtest") && !UserKeyExists(L"NewMenu.whnewtest") &&
+    Check(!UserKeyExists(L".whnewtest") && !UserKeyExists(L"WindhawkNewMenu.whnewtest") &&
               !UserKeyExists(L".whnewexist\\ShellNew") &&
               GetRegString(HKEY_CURRENT_USER, L"Software\\Classes\\.whnewexist",
                            nullptr) == L"WhNewExist.File",

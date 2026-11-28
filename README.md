@@ -50,17 +50,18 @@ items to add, such as a Markdown or Python file.
   menu by their name when Explorer inserts them (`InsertMenuItemW`).
 - Added items are real `ShellNew` keys in `HKEY_CURRENT_USER\Software\Classes`,
   so they also show in the New menu of Open and Save dialogs. An extension
-  that has no file type gets one, `NewMenu.ext`, named after the item; the mod
-  lets it go as soon as a program registers its own. A custom name for an
-  existing file type is stored as `MenuText`, which only Explorer can read
-  with the mod active (`SHLoadIndirectString`), so such an item doesn't show
-  in other programs' dialogs.
+  that has no file type gets one, `WindhawkNewMenu.ext`, named after the item;
+  the mod lets it go the next time Explorer starts (or the settings change)
+  after a program registered its own. A custom name for an existing file type
+  is stored as `MenuText`, which only Explorer can read with the mod active
+  (`SHLoadIndirectString`), so such an item doesn't show in other programs'
+  dialogs.
 - The mod keeps no list of what it wrote: its keys are marked in your own
   registry, so several Windows users don't affect each other. The `ShellNew`
   keys and the mod's file types are volatile. If Explorer crashes and the mod
   can't remove them, Windows removes them when you sign out; only the default
-  value of `.ext` (`NewMenu.ext`), and the `.ext` key if the mod created it,
-  can remain.
+  value of `.ext` (`WindhawkNewMenu.ext`), and the `.ext` key if the mod
+  created it, can remain.
 - Explorer caches the list of items. The mod clears the cache when it starts,
   when the settings change and when it stops.
 
