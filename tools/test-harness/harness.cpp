@@ -155,6 +155,13 @@ int wmain(int argc, wchar_t** argv) {
     Check(GetRegString(HKEY_CURRENT_USER, L"Software\\Classes\\WhNewExist.File",
                        nullptr) == L"WH Existing Type",
           L"existing file type keeps its name (renamed through MenuText)");
+    HKEY child;
+    Check(RegCreateKeyExW(HKEY_CURRENT_USER,
+                          L"Software\\Classes\\.whnewtest\\ShellNew\\x", 0,
+                          nullptr, 0, KEY_WRITE, nullptr, &child,
+                          nullptr) == ERROR_CHILD_MUST_BE_VOLATILE &&
+              IsOwnShellNewKey(L".whnewtest"),
+          L"added ShellNew key is volatile and marked as the mod's");
 
     s[L"showUnlisted"] = L"0";
     Wh_ModSettingsChanged();
@@ -162,15 +169,38 @@ int wmain(int argc, wchar_t** argv) {
     Print(L"Only listed items", onlyListed);
     Check(onlyListed.size() == 4, L"only Folder, separator and the two added items");
 
-    s[L"newItems[0].extension"] = L"";
+    // A program registers its own file type for the extension afterwards.
     s[L"showUnlisted"] = L"1";
+    SetRegString(L"Software\\Classes\\WhOther.File", nullptr, L"WH Other Type");
+    SetRegString(L"Software\\Classes\\.whnewtest", nullptr, L"WhOther.File");
+    Wh_ModSettingsChanged();
+    Check(GetRegString(HKEY_CURRENT_USER, L"Software\\Classes\\.whnewtest",
+                       nullptr) == L"WhOther.File" &&
+              !UserKeyExists(L"NewMenu.whnewtest"),
+          L"the mod lets go of its file type when a program registers one");
+    Check(Contains(ListNewMenu(), L"WH Test Item"),
+          L"the item still shows, named through MenuText");
+
+    // Remove the first item; the list now only has the existing type.
+    s[L"newItems[0].extension"] = L".whnewexist";
+    s[L"newItems[0].name"] = L"WH Renamed Existing";
+    s[L"newItems[1].extension"] = L"";
     Wh_ModSettingsChanged();
     auto removed = ListNewMenu();
-    Check(!Contains(removed, L"WH Test Item"), L"removed item is gone");
-    Check(!UserKeyExists(L".whnewtest") && !UserKeyExists(L"NewMenu.whnewtest"),
-          L"registry keys of the removed item are deleted");
+    Check(!Contains(removed, L"WH Test Item") &&
+              Contains(removed, L"WH Renamed Existing"),
+          L"removed item is gone, the other one stays");
+    Check(!UserKeyExists(L".whnewtest\\ShellNew") &&
+              !UserKeyExists(L"NewMenu.whnewtest") &&
+              GetRegString(HKEY_CURRENT_USER, L"Software\\Classes\\.whnewtest",
+                           nullptr) == L"WhOther.File",
+          L"keys of the removed item are deleted, the program's file type stays");
+    RegDeleteKeyW(HKEY_CURRENT_USER, L"Software\\Classes\\WhOther.File");
+    RegDeleteKeyW(HKEY_CURRENT_USER, L"Software\\Classes\\.whnewtest");
 
     s[L"newItems[0].extension"] = L".whnewtest";
+    s[L"newItems[0].name"] = L"WH Test Item";
+    s[L"newItems[1].extension"] = L".whnewexist";
     Wh_ModSettingsChanged();
     Wh_ModUninit();
     StubRemoveHooks();
